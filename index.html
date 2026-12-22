@@ -58,7 +58,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tile.new{background:none;color:var(--ink);border:2px dashed var(--soft)}
 .sec{padding-top:30px}
 
-#picker [aria-disabled=true]{opacity:.38}
+#picker [aria-disabled=true],#go[aria-disabled=true]{opacity:.38}
 
 /* Tópicos */
 .band{padding:calc(26px + env(safe-area-inset-top,0px)) 0 54px}
@@ -199,8 +199,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const S = { topics: [], sessions: [], timer: null, ready: false };
 const UI = { days: 7, topicId: null, subId: null };
-try { Object.assign(UI, JSON.parse(localStorage.getItem('estudos-ui'))); } catch {}
-const saveUI = () => { try { localStorage.setItem('estudos-ui', JSON.stringify(UI)); } catch {} };
+// Só o período é lembrado: o tópico é escolhido de novo a cada abertura.
+try { UI.days = JSON.parse(localStorage.getItem('estudos-ui')).days || 7; } catch {}
+const saveUI = () => { try { localStorage.setItem('estudos-ui', JSON.stringify({ days: UI.days })); } catch {} };
 
 /* ---------- Dados: conta do Claude quando publicado, este navegador quando aberto do arquivo ---------- */
 const COLS = ['topics', 'sessions', 'state'];
@@ -274,22 +275,23 @@ function render() {
 function renderStudy() {
   const tm = S.timer, lock = tm ? ' aria-disabled="true"' : '';
   if (tm) Object.assign(UI, { topicId: tm.topicId, subId: tm.subId });
-  if (!topic(UI.topicId)) Object.assign(UI, { topicId: S.topics[0]?.id ?? null, subId: null });
+  if (!topic(UI.topicId)) Object.assign(UI, { topicId: null, subId: null });
   const t = topic(UI.topicId);
   if (!sub(t, UI.subId)) UI.subId = null;
   const act = tm || UI, at = topic(act.topicId), s = sub(at, act.subId);
   const [a, b] = !at ? ['#ff9f3f', '#f58a2a'] : s ? shade(at.color, s.shade) : [hex(at.color), mix(at.color, -.12)];
   sun = [a, b]; paintSky();
   $('sun').classList.toggle('on', !!tm?.since);
-  $('what').textContent = tm ? label(tm.topicId, tm.subId) + (tm.since ? '' : ' · pausado') : t ? label(t.id, UI.subId) : 'Seu primeiro tópico começa aqui';
+  $('what').textContent = tm ? label(tm.topicId, tm.subId) + (tm.since ? '' : ' · pausado') : t ? label(t.id, UI.subId) : S.topics.length ? 'Escolha um tópico' : 'Seu primeiro tópico começa aqui';
   tick();
-  $('acts').innerHTML = tm
+  // Apagado em outro aparelho com o tempo ligado: só resta finalizar.
+  const gone = tm && (!at || (tm.subId && !s));
+  $('acts').innerHTML = gone ? '<button class="btn big" id="end" data-do="finish">Finalizar</button>' : tm
     ? `<button class="btn big" id="go" data-do="${tm.since ? 'pause' : 'resume'}">${tm.since ? 'Pausar' : 'Continuar'}</button><button class="btn big alt" id="end" data-do="finish">Finalizar</button>`
-    : t ? '<button class="btn big" id="go" data-do="start">Começar</button><button class="btn big alt" id="man" data-do="session">Anotar tempo</button>'
+    : S.topics.length ? `<button class="btn big" id="go" data-do="start"${t ? '' : ' aria-disabled="true"'}>Começar</button><button class="btn big alt" id="man" data-do="session">Anotar tempo</button>`
     : S.ready ? '<button class="btn big" id="go" data-do="topic">Criar tópico</button>' : '';
-  $('picker').innerHTML = !t ? '' : `<h2>${tm ? 'Estudando agora' : 'O que vai estudar?'}</h2>${tm ? '<p class="soft">Para trocar, finalize o tempo atual.</p>' : ''}<div class="chips">${S.topics.map(x => `<button id="c-${esc(x.id)}" data-topic="${esc(x.id)}" aria-pressed="${x === t}"${x === t ? '' : lock} style="${topicStyle(x)}"><span class="dot"></span>${esc(x.name)}</button>`).join('')}</div>
-    <div class="tiles">${[null, ...t.subs].map(x => `<button class="tile" id="k-${esc(x?.id || 'all')}" data-pick="${esc(x?.id || '')}" aria-pressed="${act.topicId === t.id && (x?.id ?? null) === act.subId}"${(x?.id ?? null) === act.subId ? '' : lock} style="${subStyle(t, x)}"><b>${esc(x?.name || (t.subs.length ? 'Tópico inteiro' : t.name))}</b><span>${fmt(spent(S.sessions, t.id, x?.id ?? null))}</span></button>`).join('')}
-    <button class="tile new" id="k-new" data-do="sub" data-t="${esc(t.id)}"><b>Novo subtópico</b></button></div>`;
+  $('picker').innerHTML = !S.topics.length ? '' : `<h2>${tm ? 'Estudando agora' : 'O que vai estudar?'}</h2>${tm ? '<p class="soft">Para trocar, finalize o tempo atual.</p>' : t ? '' : '<p class="soft">Toque em um tópico para liberar o cronômetro.</p>'}<div class="chips">${S.topics.map(x => `<button id="c-${esc(x.id)}" data-topic="${esc(x.id)}" aria-pressed="${x === t}"${x === t ? '' : lock} style="${topicStyle(x)}"><span class="dot"></span>${esc(x.name)}</button>`).join('')}</div>` + (!t ? '' : `<div class="tiles">${[null, ...t.subs].map(x => `<button class="tile" id="k-${esc(x?.id || 'all')}" data-pick="${esc(x?.id || '')}" aria-pressed="${act.topicId === t.id && (x?.id ?? null) === act.subId}"${(x?.id ?? null) === act.subId ? '' : lock} style="${subStyle(t, x)}"><b>${esc(x?.name || (t.subs.length ? 'Tópico inteiro' : t.name))}</b><span>${fmt(spent(S.sessions, t.id, x?.id ?? null))}</span></button>`).join('')}
+    <button class="tile new" id="k-new" data-do="sub" data-t="${esc(t.id)}"><b>Novo subtópico</b></button></div>`);
 }
 // O céu e o sol seguem a hora do aparelho; o resto da página segue o tema claro ou escuro.
 let sun = [], minute;
@@ -441,7 +443,7 @@ $('form').addEventListener('submit', async e => {
   const v = Object.fromEntries(new FormData(e.target)), { kind, args } = open;
   for (const k of ['name', 'subject']) if (k in v && !v[k].trim()) { $('f-' + k).value = ''; $('form').reportValidity(); return; }
   busy = true;
-  try { if (await write(() => SAVE[kind](args, v))) { $('dlg').close(); saveUI(); render(); toast('Salvo.'); } } finally { busy = false; }
+  try { if (await write(() => SAVE[kind](args, v))) { $('dlg').close(); render(); toast('Salvo.'); } } finally { busy = false; }
 });
 $('dlg').addEventListener('close', () => { open = null; });
 let hide;
@@ -458,7 +460,7 @@ function toast(text, undo) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.do === 'start') once(start);
+  if (d.do === 'start') UI.topicId ? once(start) : toast('Escolha um tópico primeiro.');
   else if (d.do === 'pause') once(() => setTimer({ ...bare(S.timer), acc: elapsed(S.timer, Date.now()), since: null }));
   else if (d.do === 'resume') once(() => setTimer({ ...bare(S.timer), since: Date.now() }));
   else if (d.do === 'finish') once(finish);
@@ -471,12 +473,17 @@ document.addEventListener('click', e => {
   else if (d.bar) { picked = +d.bar; renderPanel(); $(b.id).focus(); }
   else if (d.color) { $('f-color').value = d.color; paint(); }
   else if ('close' in d) $('dlg').close();
-  else if ('del' in d) { const [run, undo, text] = DEL[open.kind](open.args); $('dlg').close(); write(run, text, undo); }
+  else if ('del' in d) { 
+    const { kind, args } = open, [run, undo, text] = DEL[kind](args), tm = S.timer;
+    // Apagar o que está sendo cronometrado salva o tempo contado e para.
+    const live = tm && kind !== 'session' && args.t === tm.topicId && (kind === 'topic' || args.s === tm.subId);
+    $('dlg').close(); write(async () => { if (live) await finish(); await run(); }, text, undo);
+  }
 });
 // Com o cronômetro ligado ou pausado, o assunto fica travado até finalizar.
 function choose(topicId, subId) {
   if (S.timer) { if (topicId !== S.timer.topicId || subId !== S.timer.subId) toast('Finalize o tempo atual para trocar.'); return; }
-  Object.assign(UI, { topicId, subId }); saveUI(); render();
+  Object.assign(UI, { topicId, subId }); render();
 }
 // Caixa de nível: o navegador abre e fecha pelo popovertarget; aqui só entram as opções e a posição, sempre para baixo.
 let levelOf;
