@@ -196,7 +196,7 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
 </section>
 <section id="v-agenda" hidden>
   <div class="band coral"><div class="in"><h1 id="ah"></h1><p id="ap" style="margin-top:10px"></p><div class="heat" id="heat" role="img"></div><p style="margin-top:12px;font-size:14px">Cada quadradinho é um dia das últimas 18 semanas. Quanto mais forte, mais tempo de estudo.</p></div></div>
-  <div class="hill"><div class="in" id="agenda"></div></div>
+  <div class="hill"><div class="in" id="days"></div></div>
 </section>
 <section id="v-painel" hidden>
   <div class="band blue"><div class="in"><h1 id="find"></h1><p id="find2" style="margin-top:10px"></p>
@@ -361,7 +361,7 @@ function renderAgenda() {
   const arrow = (id, step, text, path, off) => `<button id="${id}" data-month="${step}" aria-label="${text}"${off ? ' disabled' : ''}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${path}"/></svg></button>`;
   $('ah').textContent = yes === 1 ? '1 dia estudado' : `${yes} dias estudados`;
   $('ap').textContent = `Em ${day(m.first, { month: 'long' })}, com ${no === 1 ? '1 dia' : no + ' dias'} sem estudar.`;
-  $('agenda').innerHTML = `<div class="mon">${arrow('m-prev', -1, 'Mês anterior', 'M12.5 4l-6 6 6 6')}<h2>${day(m.first, { month: 'long', year: 'numeric' })}</h2>${arrow('m-next', 1, 'Próximo mês', 'M7.5 4l6 6-6 6', monthAdd === 0)}</div>
+  $('days').innerHTML = `<div class="mon">${arrow('m-prev', -1, 'Mês anterior', 'M12.5 4l-6 6 6 6')}<h2>${day(m.first, { month: 'long', year: 'numeric' })}</h2>${arrow('m-next', 1, 'Próximo mês', 'M7.5 4l6 6-6 6', monthAdd === 0)}</div>
     <div class="cal">${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((n, i) => `<span${i ? '' : ` style="grid-column:1"`}>${n}</span>`).join('')}${m.days.map((d, i) => `<button id="d-${d.key}" class="${d.state}${d.key === dayKey(Date.now()) ? ' today' : ''}" data-day="${d.key}"${i ? '' : ` style="grid-column:${m.pad + 1}"`} aria-pressed="${d === cur}" aria-label="${day(d.from, { day: 'numeric', month: 'long' })}: ${say(d)}"${d.state === 'future' ? ' disabled' : ''}>${i + 1}</button>`).join('')}</div>
     <div class="leg"><span><i class="yes"></i>Estudado</span><span><i class="no"></i>Não estudado</span></div>`
     + (cur ? `<div class="sec"><h2>${day(cur.from, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p class="soft">${cur.state === 'yes' ? `${fmt(cur.list.reduce((n, s) => n + s.sec, 0))} de estudo.` : cur.state === 'no' ? 'Você não estudou neste dia.' : cur.state === 'today' ? 'Você ainda não estudou hoje.' : 'Antes do seu primeiro registro.'}</p>${cur.list.map(s => record(s, 'g')).join('')}</div>` : '');
