@@ -44,7 +44,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #sun.on .body{animation:bob 4s ease-in-out infinite}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
-.hill{position:relative;margin-top:-34px;padding-top:26px;background:var(--bg);border-radius:50% 50% 0 0/44px 44px 0 0}
+/* Elipse mais larga que a tela: a borda corta a curva ainda inclinada. Nas pontas ela desce 30px, menos que os 34px sobre a faixa. */
+.hill{position:relative;margin-top:-34px;padding-top:26px;background:radial-gradient(70% 100px at 50% 100px,var(--bg) 99%,#0000) top/100% 100px no-repeat}
 .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px;margin:10px -18px 8px;scrollbar-width:none}
 .chips button{flex:none;min-height:44px;padding:0 16px 0 12px;border-radius:99px;background:var(--card);font-weight:700;display:flex;align-items:center;gap:8px;max-width:80vw}
