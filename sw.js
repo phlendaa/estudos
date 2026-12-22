@@ -1,6 +1,6 @@
 // Abre pela cópia guardada no aparelho, sem internet. A cada publicação, mude o número do CACHE:
 // a versão nova baixa inteira, sem misturar arquivos, e vale na abertura seguinte.
-const CACHE = 'estudos-1.4';
+const CACHE = 'estudos-1.5';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Young+Serif&display=swap';
 
 self.addEventListener('install', e => {

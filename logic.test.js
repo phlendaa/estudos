@@ -22,6 +22,13 @@ a.equal(L.month([at(3)], now, 0).days[21].state, 'today');
 a.deepEqual([L.month([], now, -10).days.length, L.month([], now, -12).first], [28, new Date(2025, 11, 1).getTime()]);
 a.equal(L.progress({ level: 3, subs: [{ level: 0 }, { level: 3 }] }), .5);
 a.equal(L.progress({ level: 3, subs: [] }), 1);
+// Cópia: ida e volta idêntica, e arquivo estranho nunca entra.
+const T = { id: 'a', subject: 'M', name: 'Funções', color: '#6c78ff', made: 1, level: 0, subs: [{ id: 'a1', name: 'Log', shade: 5, level: 3 }] }, Z = { id: 't1', topicId: 'a', subId: null, sec: 65, at: now };
+const back = L.readBackup(L.makeBackup([T], [Z], now));
+a.deepEqual(back, { at: now, topics: [T], sessions: [Z] });
+for (const bad of ['', 'oi', 'null', '[]', '{"app":"outro","topics":[],"sessions":[]}', '{"app":"estudos","topics":{}}']) a.throws(() => L.readBackup(bad));
+const odd = L.readBackup(JSON.stringify({ app: 'estudos', topics: [null, { id: '../x', name: 'n' }, { id: '__proto__', name: 'n' }, { ...T, color: '"><img>', level: 99, subs: 'x' }], sessions: [{ ...Z, sec: -1 }, { ...Z, sec: 'x' }, { ...Z, at: null }, 3] }));
+a.deepEqual([odd.topics, odd.sessions], [[{ ...T, color: L.COLORS[0], level: 0, subs: [] }], []]);
 // Texto legível em todos os tons, das cores prontas e de extremos escolhidos pelo usuário.
 for (const c of [...L.COLORS, '#000000', '#ffffff', '#808080', '#ff0000', '#00ff00']) {
   for (const i of L.STEPS.keys()) { const g = L.shade(c, i), k = L.ink(...g); g.forEach(x => a.ok(L.contrast(k, x) >= 3, `${c} tom ${i}: ${L.contrast(k, x)}`)); }

@@ -151,6 +151,7 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
 .own{display:flex;align-items:center;gap:12px;margin-top:12px}.own input{width:64px;height:46px;padding:3px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
 .strip{display:flex;height:34px;border-radius:12px;overflow:hidden;margin-top:12px}.strip i{flex:1;background:var(--g)}
 .foot{display:flex;gap:10px;flex-wrap:wrap}.foot .btn[type=submit]{flex:1}
+.file{display:inline-flex;align-items:center;position:relative;cursor:pointer}.file input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}.file:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .del{color:light-dark(#b3202c,#ff9a9f);font-weight:700;min-height:44px;justify-self:start;padding:0;text-decoration:underline;text-underline-offset:4px;text-align:left}
 #toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:14px;font-weight:600}
 #toast button{min-height:44px;font-weight:800;text-decoration:underline}
@@ -201,7 +202,9 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
 <section id="v-painel" hidden>
   <div class="band blue"><div class="in"><h1 id="find"></h1><p id="find2" style="margin-top:10px"></p>
     <div class="seg" role="group" aria-label="Período"><button id="p7" data-days="7">7 dias</button><button id="p30" data-days="30">30 dias</button><button id="p90" data-days="90">90 dias</button></div></div></div>
-  <div class="hill"><div class="in" id="panel"></div></div>
+  <div class="hill"><div class="in" id="panel"></div>
+    <div class="in sec"><h2>Cópia dos seus dados</h2><p class="soft" style="margin:4px 0 14px">Guarde o arquivo fora do celular, como no Drive ou no e-mail. Ele também leva seus dados para outro aparelho. O tempo que estiver rodando não entra.</p>
+      <div class="foot"><button class="btn" id="save" data-do="save">Salvar cópia</button><label class="btn alt file">Restaurar cópia<input type="file" id="load"></label></div></div></div>
 </section>
 </main>
 <nav aria-label="Seções">
@@ -219,7 +222,7 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const S = { topics: [], sessions: [], timer: null, ready: false };
+const S = { topics: [], sessions: [], timer: null, ready: false, full: false };
 const UI = { days: 7, topicId: null, subId: null };
 // Só o período é lembrado: o tópico é escolhido de novo a cada abertura.
 try { UI.days = JSON.parse(localStorage.getItem('estudos-ui')).days || 7; } catch {}
@@ -238,8 +241,9 @@ function localStore() {
   const load = () => { const d = read(); COLS.forEach(c => receive(c, Object.entries(d[c] || {}).map(([id, v]) => ({ ...v, id })))); render(); };
   const save = change => { const d = read(); change(d); localStorage.setItem('estudos', JSON.stringify(d)); load(); };
   addEventListener('storage', load);
-  S.ready = true; load();
-  return { put: async (c, id, v) => save(d => (d[c] ??= {})[id] = v), del: async (c, id) => save(d => delete d[c]?.[id]) };
+  S.ready = S.full = true; load();
+  const all = list => save(d => { for (const [c, id, v] of list) if (v) (d[c] ??= {})[id] = v; else delete d[c]?.[id]; });
+  return { all: async list => all(list), put: async (c, id, v) => save(d => (d[c] ??= {})[id] = v), del: async (c, id) => save(d => delete d[c]?.[id]) };
 }
 // shortcut: um documento por sessão, bom até alguns milhares; depois disso, agrupar as sessões por mês.
 function cloudStore(db, id) {
@@ -247,11 +251,15 @@ function cloudStore(db, id) {
   const slow = setTimeout(() => note('Ainda sem resposta do servidor. Confira a internet.'), 10000);
   COLS.forEach(c => col(c).onSnapshot(s => {
     receive(c, s.docs.map(d => ({ ...d.data(), id: d.id })));
+    if (c === 'sessions' && !s.metadata.fromCache) S.full = true;
     if (!s.metadata.fromCache && wait.delete(c) && !wait.size) { S.ready = true; clearTimeout(slow); note(''); }
     render();
   }, () => { clearTimeout(slow); S.ready = false; note('A conexão com seus dados caiu. Reabra a página para continuar.'); }));
   const next = (c, i, run) => queue[c + i] = (queue[c + i] || Promise.resolve()).catch(() => {}).then(run);
-  return { put: (c, i, v) => next(c, i, () => col(c).doc(i).set(v)), del: (c, i) => next(c, i, () => col(c).doc(i).delete()) };
+  const put = (c, i, v) => next(c, i, () => col(c).doc(i).set(v)), del = (c, i) => next(c, i, () => col(c).doc(i).delete());
+  // Dez por vez, para não estourar o limite de gravações do servidor.
+  const all = async list => { for (let k = 0; k < list.length; k += 10) await Promise.all(list.slice(k, k + 10).map(([c, i, v]) => v ? put(c, i, v) : del(c, i))); };
+  return { put, del, all };
 }
 async function connect() {
   if (window.claude?.use) {
@@ -435,6 +443,11 @@ const FORMS = {
       <fieldset><legend>Degradê</legend><div class="sw shades">${STEPS.map((_, i) => `<label style="${style(...shade(p.color, i))}"><input type="radio" id="f-shade-${i}" name="shade" value="${i}" aria-label="Tom ${i + 1} de 6, do claro ao escuro"${i === sh ? ' checked' : ''}></label>`).join('')}</div></fieldset>
       ${foot}${x ? '<button class="del" type="button" data-del>Apagar subtópico</button>' : ''}`;
   },
+  restore({ b, list }) {
+    const n = b.sessions.length, t = b.topics.length;
+    return `${dt('Restaurar cópia')}<p>Cópia${b.at ? ' de ' + day(b.at, { day: 'numeric', month: 'long', year: 'numeric' }) : ''}, com ${t} ${t === 1 ? 'tópico' : 'tópicos'} e ${n} ${n === 1 ? 'registro' : 'registros'}. ${list.length} ${list.length === 1 ? 'item será gravado' : 'itens serão gravados'}.</p>
+      <p>O que existir nos dois lugares fica como está na cópia. Nada do que você tem só aqui é apagado.</p>${foot.replace('Salvar', 'Restaurar')}`;
+  },
   session({ id }) {
     const x = S.sessions.find(y => y.id === id), cur = x ? x.topicId + '|' + (x.subId || '') : UI.topicId + '|' + (UI.subId || '');
     const opt = (v, n) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`;
@@ -455,6 +468,7 @@ const SAVE = {
     const p = topic(t), n = { name: v.name.trim(), shade: +v.shade };
     return putTopic({ ...p, subs: s ? p.subs.map(y => y.id === s ? { ...y, ...n } : y) : [...p.subs, { id: uid(), level: 0, ...n }] });
   },
+  restore: ({ list }) => store.all(list),
   session({ id }, v) {
     const x = S.sessions.find(y => y.id === id), [topicId, subId] = v.what.split('|');
     const sec = x && +v.min === Math.max(1, Math.round(x.sec / 60)) ? x.sec : v.min * 60;
@@ -485,7 +499,7 @@ $('form').addEventListener('submit', async e => {
   const v = Object.fromEntries(new FormData(e.target)), { kind, args } = open;
   for (const k of ['name', 'subject']) if (k in v && !v[k].trim()) { $('f-' + k).value = ''; $('form').reportValidity(); return; }
   busy = true;
-  try { if (await write(() => SAVE[kind](args, v))) { $('dlg').close(); render(); toast('Salvo.'); } } finally { busy = false; }
+  try { if (await write(() => SAVE[kind](args, v))) { $('dlg').close(); render(); kind === 'restore' ? toast('Cópia restaurada.', () => store.all(args.before)) : toast('Salvo.'); } } finally { busy = false; }
 });
 $('dlg').addEventListener('close', () => { open = null; });
 let hide;
@@ -498,6 +512,40 @@ function toast(text, undo) {
   el.hidden = false; hide = setTimeout(() => el.hidden = true, undo ? 8000 : 3500);
 }
 
+/* ---------- Cópia dos dados ---------- */
+// Na página do Claude só a função do próprio Claude pode baixar arquivos.
+const downloads = window.claude?.use ? claude.use('downloads').catch(() => null) : null;
+async function saveCopy() {
+  if (!S.full) return toast('Seus dados ainda não carregaram.');
+  if (!S.topics.length && !S.sessions.length) return toast('Ainda não há nada para salvar.');
+  const data = makeBackup(S.topics, S.sessions, Date.now()), filename = `estudos-${dayKey(Date.now())}.json`;
+  if (downloads) {
+    try { await (await downloads).save({ filename, data }); toast('Cópia salva.'); }
+    catch (e) { if (e?.code !== 'declined') toast('Não deu para salvar aqui. Abra a página no navegador e tente de novo.'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('Cópia criada. Confira em Downloads.');
+}
+$('load').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  let b;
+  try { b = readBackup(await file.text()); } catch { return toast('Este arquivo não é uma cópia do app.'); }
+  finally { e.target.value = ''; }
+  if (!S.full) return toast('Seus dados ainda não carregaram.');
+  // Grava só o que mudou e guarda o estado anterior, para poder desfazer.
+  const list = [], before = [];
+  for (const c of ['topics', 'sessions']) for (const x of b[c]) {
+    const old = S[c].find(y => y.id === x.id);
+    if (old && JSON.stringify(clean[c](old)) === JSON.stringify(x)) continue;
+    list.push([c, x.id, bare(x)]); before.push([c, x.id, old ? bare(old) : null]);
+  }
+  list.length ? openForm('restore', { b, list, before }) : toast('Tudo dessa cópia já está aqui.');
+});
+
 /* ---------- Ações ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -506,6 +554,7 @@ document.addEventListener('click', e => {
   else if (d.do === 'pause') once(() => setTimer({ ...bare(S.timer), acc: elapsed(S.timer, Date.now()), since: null }));
   else if (d.do === 'resume') once(() => setTimer({ ...bare(S.timer), since: Date.now() }));
   else if (d.do === 'finish') once(finish);
+  else if (d.do === 'save') saveCopy();
   else if (d.do) openForm(d.do, { t: d.t, s: d.s, id: d.id });
   else if (d.level) fillMenu(b);
   else if (d.set) setLevel(+d.set);

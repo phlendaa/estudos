@@ -77,4 +77,20 @@ function month(sessions, now, add) {
 // Progresso de 0 a 1: média dos subtópicos, ou o nível do próprio tópico quando não há nenhum.
 const progress = t => t.subs.length ? t.subs.reduce((s, x) => s + x.level, 0) / t.subs.length / 3 : t.level / 3;
 
-if (typeof module !== 'undefined') module.exports = { blend, sky, place, COLORS, STEPS, shade, ink, contrast, elapsed, fmt, clock, dayKey, dayStart, buckets, streak, month, progress };
+// Cópia dos dados. O arquivo pode vir de qualquer lugar: só passa o que tem o formato certo, sempre com os campos na mesma ordem.
+const okId = v => typeof v === 'string' && /^[a-z0-9][\w-]{0,39}$/i.test(v);
+const okText = v => typeof v === 'string' && v.trim() ? v.trim().slice(0, 80) : null;
+const pick = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+const clean = {
+  topics: t => okId(t?.id) && okText(t.name) && { id: t.id, subject: okText(t.subject) || 'Sem matéria', name: okText(t.name), color: hex(t.color), made: Number(t.made) || 0, level: pick(t.level, 3),
+    subs: (Array.isArray(t.subs) ? t.subs : []).filter(s => okId(s?.id) && okText(s.name)).map(s => ({ id: s.id, name: okText(s.name), shade: pick(s.shade, 5), level: pick(s.level, 3) })) },
+  sessions: s => okId(s?.id) && okId(s.topicId) && s.sec > 0 && s.sec < 1e7 && s.at > 0 && s.at < 8e15 && { id: s.id, topicId: s.topicId, subId: okId(s.subId) ? s.subId : null, sec: Number(s.sec), at: Number(s.at) },
+};
+const makeBackup = (topics, sessions, now) => JSON.stringify({ app: 'estudos', at: now, topics: topics.map(clean.topics).filter(Boolean), sessions: sessions.map(clean.sessions).filter(Boolean) });
+function readBackup(text) {
+  const d = JSON.parse(text);
+  if (d?.app !== 'estudos' || !Array.isArray(d.topics) || !Array.isArray(d.sessions)) throw new Error('formato');
+  return { at: Number(d.at) || 0, topics: d.topics.map(clean.topics).filter(Boolean), sessions: d.sessions.map(clean.sessions).filter(Boolean) };
+}
+
+if (typeof module !== 'undefined') module.exports = { blend, sky, place, COLORS, STEPS, shade, ink, contrast, elapsed, fmt, clock, dayKey, dayStart, buckets, streak, month, progress, clean, makeBackup, readBackup };
