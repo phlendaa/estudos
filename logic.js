@@ -64,7 +64,17 @@ function streak(sessions, now) {
   while (on.has(dayKey(dayStart(now, i - n)))) n++;
   return n;
 }
+// Dias de um mês (add: 0 = atual, -1 = anterior). Hoje sem estudo ainda não conta como falta, nem os dias antes do primeiro registro.
+function month(sessions, now, add) {
+  const d = new Date(now), first = new Date(d.getFullYear(), d.getMonth() + add, 1), today = dayStart(now), days = [];
+  const began = sessions.length ? dayStart(Math.min(...sessions.map(s => s.at))) : Infinity;
+  for (let day = new Date(first); day.getMonth() === first.getMonth(); day.setDate(day.getDate() + 1)) {
+    const from = day.getTime(), key = dayKey(from), list = sessions.filter(s => dayKey(s.at) === key);
+    days.push({ key, from, list, state: list.length ? 'yes' : from > today ? 'future' : from === today ? 'today' : from < began ? 'before' : 'no' });
+  }
+  return { first: first.getTime(), pad: first.getDay(), days };
+}
 // Progresso de 0 a 1: média dos subtópicos, ou o nível do próprio tópico quando não há nenhum.
 const progress = t => t.subs.length ? t.subs.reduce((s, x) => s + x.level, 0) / t.subs.length / 3 : t.level / 3;
 
-if (typeof module !== 'undefined') module.exports = { blend, sky, place, COLORS, STEPS, shade, ink, contrast, elapsed, fmt, clock, dayKey, dayStart, buckets, streak, progress };
+if (typeof module !== 'undefined') module.exports = { blend, sky, place, COLORS, STEPS, shade, ink, contrast, elapsed, fmt, clock, dayKey, dayStart, buckets, streak, month, progress };

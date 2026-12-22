@@ -15,6 +15,11 @@ const at = n => ({ at: L.dayStart(now, -n) + 1 });
 a.equal(L.streak([at(0), at(1), at(1), at(3)], now), 2);
 a.equal(L.streak([at(1), at(2)], now), 2);   // ainda não estudou hoje: a sequência não zera
 a.equal(L.streak([at(2)], now), 0);
+const cal = L.month([at(0), at(2), at(2), at(5)], now, 0), st = n => cal.days[n - 1].state;
+a.deepEqual([cal.pad, cal.days.length, cal.days[19].list.length], [2, 31, 2]);   // 1/12/2026 é terça
+a.deepEqual([16, 17, 18, 20, 21, 22, 23].map(st), ['before', 'yes', 'no', 'yes', 'no', 'yes', 'future']);
+a.equal(L.month([at(3)], now, 0).days[21].state, 'today');
+a.deepEqual([L.month([], now, -10).days.length, L.month([], now, -12).first], [28, new Date(2025, 11, 1).getTime()]);
 a.equal(L.progress({ level: 3, subs: [{ level: 0 }, { level: 3 }] }), .5);
 a.equal(L.progress({ level: 3, subs: [] }), 1);
 // Texto legível em todos os tons, das cores prontas e de extremos escolhidos pelo usuário.

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Dashboard de estudos</title>
-<meta name="claude:search" content="Cronômetro e painel de estudos para celular, em português. A pessoa cadastra matérias, tópicos e subtópicos, escolhe a cor de cada tópico e um degradê dela para cada subtópico, marca o tempo e o nível de domínio, e vê gráficos por período. Um sol lê um livro sob um céu que muda com a hora; à noite ele desce e a lua sobe. Também serve como study tracker, study timer ou diário de estudos.">
+<meta name="claude:search" content="Cronômetro e painel de estudos para celular, em português. A pessoa cadastra matérias, tópicos e subtópicos, escolhe a cor de cada tópico e um degradê dela para cada subtópico, marca o tempo e o nível de domínio, vê gráficos por período e um calendário dos dias estudados. Um sol lê um livro sob um céu que muda com a hora; à noite ele desce e a lua sobe. Também serve como study tracker, study timer ou diário de estudos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/sol-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1eee8,#17162e);--ink:light-dark(#1d1a16,#f6f1e6);--soft:light-dark(#625b50,#b9b4cc);--card:light-dark(#fff,#25233f);--line:light-dark(#d6d0c4,#3d3a5e);
---mint:light-dark(#74dfb8,#17584a);--blue:#434dd6;--serif:"Young Serif",Georgia,serif}
+--mint:light-dark(#74dfb8,#17584a);--blue:#434dd6;--coral:light-dark(#ff9480,#7d322c);--serif:"Young Serif",Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -64,7 +64,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 /* Tópicos */
 .band{padding:calc(26px + env(safe-area-inset-top,0px)) 0 54px}
 .band h1{font-size:clamp(36px,10.5vw,52px)}
-.mint{background:var(--mint)}.blue{background:var(--blue);color:#fff}
+.mint{background:var(--mint)}.blue{background:var(--blue);color:#fff}.coral{background:var(--coral)}
 .band+.hill{padding-top:50px}
 .group{margin-bottom:30px}.group>h2{margin-bottom:12px;overflow-wrap:anywhere}
 .topic{border-radius:24px;overflow:hidden;background:var(--g);color:var(--i);margin-bottom:16px}
@@ -114,10 +114,26 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
 
-#find,.head strong,.stats b,h2{font-variant-numeric:lining-nums}
+#find,#ah,.head strong,.stats b,h2{font-variant-numeric:lining-nums}
+/* Agenda */
+.heat{display:grid;grid-template:repeat(7,auto)/repeat(18,minmax(0,1fr));grid-auto-flow:column;gap:3px;margin-top:20px;max-width:440px}
+.heat i{aspect-ratio:1;border-radius:22%;background:var(--ink);opacity:var(--o)}
+.mon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.mon h2{text-align:center}
+.mon button{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center}.mon button:disabled{opacity:.3;cursor:default}
+.mon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal span{font-size:13px;font-weight:700;color:var(--soft)}
+.cal button,.leg i{aspect-ratio:1;border-radius:22%;padding:0;font-weight:700;border:2px solid #0000}
+.cal .yes,.leg .yes{background:linear-gradient(135deg,#ffd45c,#ff9f3f);color:#1d1a16}
+.cal .no,.leg .no{border:2px dashed var(--soft);color:var(--soft)}
+.cal .today{border-color:var(--ink)}
+.cal .before,.cal .future{color:var(--soft);font-weight:400;opacity:.65}.cal .future{cursor:default}
+.cal [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-weight:600}.leg span{display:flex;align-items:center;gap:8px}.leg i{width:20px}
+
 /* Navegação, formulário, avisos */
 nav{position:fixed;z-index:5;left:50%;translate:-50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100% - 28px));display:flex;padding:6px;border-radius:26px;background:#1d1a16;box-shadow:0 8px 28px #0005,0 0 0 1px #fff2}
-nav a{flex:1;min-height:52px;border-radius:20px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+nav a{flex:1;min-height:54px;border-radius:20px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 nav a[aria-current]{background:#fff;color:#1d1a16}nav svg{width:18px;height:18px;flex:none}
 nav a:focus-visible{outline-color:#ffc936}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;max-height:92%}
@@ -178,6 +194,10 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
   <div class="band mint"><div class="in"><h1>Matérias e tópicos</h1><p style="margin:10px 0 18px" id="tsum"></p><button class="btn" id="newtopic" data-do="topic">Novo tópico</button></div></div>
   <div class="hill"><div class="in" id="tree"></div></div>
 </section>
+<section id="v-agenda" hidden>
+  <div class="band coral"><div class="in"><h1 id="ah"></h1><p id="ap" style="margin-top:10px"></p><div class="heat" id="heat" role="img"></div><p style="margin-top:12px;font-size:14px">Cada quadradinho é um dia das últimas 18 semanas. Quanto mais forte, mais tempo de estudo.</p></div></div>
+  <div class="hill"><div class="in" id="agenda"></div></div>
+</section>
 <section id="v-painel" hidden>
   <div class="band blue"><div class="in"><h1 id="find"></h1><p id="find2" style="margin-top:10px"></p>
     <div class="seg" role="group" aria-label="Período"><button id="p7" data-days="7">7 dias</button><button id="p30" data-days="30">30 dias</button><button id="p90" data-days="90">90 dias</button></div></div></div>
@@ -187,6 +207,7 @@ label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
 <nav aria-label="Seções">
   <a href="#estudar"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#ffc936"/></svg>Estudar</a>
   <a href="#topicos"><svg viewBox="0 0 18 18" aria-hidden="true" fill="#4fd3a4"><circle cx="5.5" cy="5.5" r="4.5"/><circle cx="12.5" cy="5.5" r="4.5"/><circle cx="5.5" cy="12.5" r="4.5"/><circle cx="12.5" cy="12.5" r="4.5"/></svg>Tópicos</a>
+  <a href="#agenda"><svg viewBox="0 0 18 18" aria-hidden="true" fill="#ff9480"><path d="M3 2h12a3 3 0 0 1 3 3v1H0V5a3 3 0 0 1 3-3zM0 8h18v7a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"/><rect x="4" width="2.4" height="4.5" rx="1.2"/><rect x="11.6" width="2.4" height="4.5" rx="1.2"/></svg>Agenda</a>
   <a href="#painel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="#7f89ff"><rect y="8" width="5" height="10" rx="1.5"/><rect x="6.5" y="1" width="5" height="17" rx="1.5"/><rect x="13" y="5" width="5" height="13" rx="1.5"/></svg>Painel</a>
 </nav>
 <div id="menu" popover role="menu" aria-label="Nível"></div>
@@ -270,7 +291,7 @@ const day = (ms, o) => new Date(ms).toLocaleDateString('pt-BR', o);
 /* ---------- Telas ---------- */
 function render() {
   const f = document.activeElement?.id;
-  renderStudy(); renderTree(); renderPanel();
+  renderStudy(); renderTree(); renderAgenda(); renderPanel();
   if (f && document.activeElement?.id !== f) $(f)?.focus({ preventScroll: true });
 }
 function renderStudy() {
@@ -325,6 +346,26 @@ function renderTree() {
     ${t.subs.map(s => `<div class="sub" style="${subStyle(t, s)}"><button class="name" id="n-${esc(s.id)}" data-do="sub" data-t="${esc(t.id)}" data-s="${esc(s.id)}" aria-label="Editar ${esc(s.name)}">${esc(s.name)}<small>${fmt(spent(S.sessions, t.id, s.id))}</small></button>${levelButton(t, s)}</div>`).join('')}
     <button class="add" id="a-${esc(t.id)}" data-do="sub" data-t="${esc(t.id)}">Adicionar subtópico</button></article>`).join('')}</div>`).join('');
 }
+// Um registro tocável; o prefixo evita ids repetidos entre Agenda e Painel.
+const record = (s, prefix) => { const t = topic(s.topicId); return `<button class="rec" id="${prefix}-${esc(s.id)}" data-do="session" data-id="${esc(s.id)}"><span class="dot" style="${subStyle(t, sub(t, s.subId))}"></span><span><b>${esc(label(s.topicId, s.subId))}</b><small>${s.subId && t ? esc(t.name) + ', ' : ''}${day(s.at, { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><b>${fmt(s.sec)}</b></button>`; };
+let monthAdd = 0, dayOn = null;
+function renderAgenda() {
+  const m = month(S.sessions, Date.now(), monthAdd), count = st => m.days.filter(d => d.state === st).length, yes = count('yes'), no = count('no');
+  const cur = m.days.find(d => d.key === dayOn) || (monthAdd ? null : m.days.find(d => d.key === dayKey(Date.now())));
+  const say = d => ({ yes: `estudado, ${fmt(d.list.reduce((n, s) => n + s.sec, 0))}`, no: 'não estudado', today: 'hoje, ainda sem estudo' })[d.state] || 'sem registro';
+  // Uma coluna por semana, de domingo a sábado, até hoje.
+  const now = Date.now(), sum = {}; for (const s of S.sessions) sum[dayKey(s.at)] = (sum[dayKey(s.at)] || 0) + s.sec;
+  const span = new Date(now).getDay() + 17 * 7, past = Array.from({ length: span + 1 }, (_, i) => sum[dayKey(dayStart(now, i - span))] || 0);
+  $('heat').innerHTML = past.map(t => `<i style="--o:${t ? t < 1800 ? .45 : t < 3600 ? .62 : t < 7200 ? .8 : 1 : .13}"></i>`).join('');
+  $('heat').ariaLabel = `Últimas 18 semanas: ${past.filter(Boolean).length} dias estudados de ${past.length}`;
+  const arrow = (id, step, text, path, off) => `<button id="${id}" data-month="${step}" aria-label="${text}"${off ? ' disabled' : ''}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  $('ah').textContent = yes === 1 ? '1 dia estudado' : `${yes} dias estudados`;
+  $('ap').textContent = `Em ${day(m.first, { month: 'long' })}, com ${no === 1 ? '1 dia' : no + ' dias'} sem estudar.`;
+  $('agenda').innerHTML = `<div class="mon">${arrow('m-prev', -1, 'Mês anterior', 'M12.5 4l-6 6 6 6')}<h2>${day(m.first, { month: 'long', year: 'numeric' })}</h2>${arrow('m-next', 1, 'Próximo mês', 'M7.5 4l6 6-6 6', monthAdd === 0)}</div>
+    <div class="cal">${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((n, i) => `<span${i ? '' : ` style="grid-column:1"`}>${n}</span>`).join('')}${m.days.map((d, i) => `<button id="d-${d.key}" class="${d.state}${d.key === dayKey(Date.now()) ? ' today' : ''}" data-day="${d.key}"${i ? '' : ` style="grid-column:${m.pad + 1}"`} aria-pressed="${d === cur}" aria-label="${day(d.from, { day: 'numeric', month: 'long' })}: ${say(d)}"${d.state === 'future' ? ' disabled' : ''}>${i + 1}</button>`).join('')}</div>
+    <div class="leg"><span><i class="yes"></i>Estudado</span><span><i class="no"></i>Não estudado</span></div>`
+    + (cur ? `<div class="sec"><h2>${day(cur.from, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p class="soft">${cur.state === 'yes' ? `${fmt(cur.list.reduce((n, s) => n + s.sec, 0))} de estudo.` : cur.state === 'no' ? 'Você não estudou neste dia.' : cur.state === 'today' ? 'Você ainda não estudou hoje.' : 'Antes do seu primeiro registro.'}</p>${cur.list.map(s => record(s, 'g')).join('')}</div>` : '');
+}
 let picked = null;
 function renderPanel() {
   const now = Date.now(), bs = buckets(UI.days, now), list = S.sessions.filter(s => s.at >= bs[0].from && s.at < bs.at(-1).to), total = list.reduce((n, s) => n + s.sec, 0);
@@ -353,7 +394,7 @@ function renderPanel() {
     <details${$('tbl')?.open ? ' open' : ''} id="tbl"><summary>Ver como tabela</summary><table><thead><tr><th>${UI.days > 31 ? 'Semana' : 'Dia'}</th><th>Tempo</th></tr></thead><tbody>${bs.filter(b => b.sec).map(b => `<tr><td>${esc(b.name)}</td><td>${fmt(b.sec)}</td></tr>`).join('')}</tbody></table></details>`;
 
   const dev = S.topics.map(t => `<div class="unit"><div class="row"><b>${esc(t.name)}</b><span>${Math.round(progress(t) * 100)}%</span></div><div class="dev" aria-hidden="true">${(t.subs.length ? t.subs : [t]).map(s => `<i style="--c:${s === t ? hex(t.color) : shade(t.color, s.shade)[0]};--w:${s.level / 3 * 100}%"></i>`).join('')}</div></div>`).join('');
-  const recs = list.slice(0, 40).map(s => { const t = topic(s.topicId); return `<button class="rec" id="r-${esc(s.id)}" data-do="session" data-id="${esc(s.id)}"><span class="dot" style="${subStyle(t, sub(t, s.subId))}"></span><span><b>${esc(label(s.topicId, s.subId))}</b><small>${s.subId && t ? esc(t.name) + ', ' : ''}${day(s.at, { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><b>${fmt(s.sec)}</b></button>`; }).join('');
+  const recs = list.slice(0, 40).map(s => record(s, 'r')).join('');
   $('panel').innerHTML = stats + (total ? `<div class="sec">${chart}</div><div class="sec"><h2>Para onde foi o tempo</h2><p class="soft">Cada quadrado vale cerca de ${fmt(unit * 60)}.</p>${matrix}</div>` : '')
     + (dev ? `<div class="sec"><h2>Desenvolvimento</h2><p class="soft">Cada barra é um subtópico e enche conforme o nível sobe.</p>${dev}</div>` : '')
     + (recs ? `<div class="sec"><h2>Registros</h2><p class="soft">Toque para corrigir ou apagar.${list.length > 40 ? ' Aqui estão os 40 mais recentes.' : ''}</p>${recs}</div>` : '');
@@ -471,6 +512,8 @@ document.addEventListener('click', e => {
   else if (d.topic) { if (d.topic !== UI.topicId) choose(d.topic, null); }
   else if ('pick' in d) choose(UI.topicId, d.pick || null);
   else if (d.days) { UI.days = +d.days; picked = null; saveUI(); renderPanel(); $(b.id).focus(); }
+  else if (d.month) { monthAdd = Math.min(0, monthAdd + +d.month); dayOn = null; renderAgenda(); $(b.id).disabled || $(b.id).focus(); }
+  else if (d.day) { dayOn = d.day; renderAgenda(); $(b.id).focus({ preventScroll: true }); }
   else if (d.bar) { picked = +d.bar; renderPanel(); $(b.id).focus(); }
   else if (d.color) { $('f-color').value = d.color; paint(); }
   else if ('close' in d) $('dlg').close();
@@ -512,7 +555,7 @@ function setLevel(level) {
   if (t) write(() => putTopic(s ? { ...t, subs: t.subs.map(x => x.id === s ? { ...x, level } : x) } : { ...t, level }));
 }
 function route() {
-  const v = ['topicos', 'painel'].find(x => location.hash === '#' + x) || 'estudar';
+  const v = ['topicos', 'agenda', 'painel'].find(x => location.hash === '#' + x) || 'estudar';
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   scrollTo(0, 0);
