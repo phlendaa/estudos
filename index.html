@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dashboard de estudos</title>
+<meta name="claude:search" content="Cronômetro e painel de estudos para celular, em português. A pessoa cadastra matérias, tópicos e subtópicos, escolhe a cor de cada tópico e um degradê dela para cada subtópico, marca o tempo e o nível de domínio, e vê gráficos por período. Um sol lê um livro sob um céu que muda com a hora; à noite ele desce e a lua sobe. Também serve como study tracker, study timer ou diário de estudos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/sol-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1eee8,#17162e);--ink:light-dark(#1d1a16,#f6f1e6);--soft:light-dark(#625b50,#b9b4cc);--card:light-dark(#fff,#25233f);--line:light-dark(#d6d0c4,#3d3a5e);
+--mint:light-dark(#74dfb8,#17584a);--blue:#434dd6;--serif:"Young Serif",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);font-weight:400;line-height:1.08;text-wrap:balance}h2{font-size:25px}h3{font-size:18px;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.in{max-width:680px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.soft{color:var(--soft);font-size:14px}
+.btn{min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.alt{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.big{min-height:58px;font-size:18px;padding:0 26px}
+.link{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* Estudar */
+.sky{position:relative;overflow:hidden;text-align:center;color:var(--on);--claude-color:var(--on);background:linear-gradient(var(--top),var(--low));padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.sky::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 4deg at 50% 82%,var(--ray) 0 9deg,#0000 9deg 22.5deg);mask:radial-gradient(circle at 50% 82%,#000 20%,#0000 78%)}
+.sky>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;min-height:44px}
+#what{font-weight:700;font-size:18px;margin-top:10px;overflow-wrap:anywhere}
+#clock{font:400 clamp(72px,25vw,132px)/1 var(--serif);font-variant-numeric:lining-nums;display:flex;justify-content:center;padding-top:18px;height:1.32em}
+#clock.long{font-size:clamp(54px,18.5vw,104px)}
+#clock span{width:.63em;transform:translateY(calc(var(--k)*var(--k)*.018em)) rotate(calc(var(--k)*3.6deg))}
+#clock span.c{width:.32em}
+#sun{display:block;width:min(100%,460px);margin:-6px auto 0}
+#sun .open,#sun.on .shut{display:none}#sun.on .open{display:block}
+#sun.on .open{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+#sun.on .body{animation:bob 4s ease-in-out infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hill{position:relative;margin-top:-34px;padding-top:26px;background:var(--bg);border-radius:50% 50% 0 0/44px 44px 0 0}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px;margin:10px -18px 8px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px 0 12px;border-radius:99px;background:var(--card);font-weight:700;display:flex;align-items:center;gap:8px;max-width:80vw}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--g);box-shadow:inset 0 0 0 1px #0002}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.tile{min-height:104px;border-radius:18px;padding:14px;text-align:left;background:var(--g);color:var(--i);display:flex;flex-direction:column;justify-content:space-between;gap:10px;transform:rotate(-1.1deg)}
+.tile:nth-child(even){transform:rotate(1deg)}
+.tile b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.tile[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.tile.new{background:none;color:var(--ink);border:2px dashed var(--soft)}
+.sec{padding-top:30px}
+
+#picker [aria-disabled=true]{opacity:.38}
+
+/* Tópicos */
+.band{padding:calc(26px + env(safe-area-inset-top,0px)) 0 54px}
+.band h1{font-size:clamp(36px,10.5vw,52px)}
+.mint{background:var(--mint)}.blue{background:var(--blue);color:#fff}
+.band+.hill{padding-top:50px}
+.group{margin-bottom:30px}.group>h2{margin-bottom:12px;overflow-wrap:anywhere}
+.topic{border-radius:24px;overflow:hidden;background:var(--g);color:var(--i);margin-bottom:16px}
+.head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:16px 10px 14px 18px}
+.head h3{font-size:22px;line-height:1.15}
+.head strong{font:400 30px/1 var(--serif);padding-right:8px}
+.edit{min-height:44px;min-width:44px;padding:0 10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sub{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 10px 8px 18px;background:var(--g);color:var(--i)}
+.sub .name{min-height:48px;text-align:left;padding:0;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.sub .name small{display:block;font-weight:600;font-size:14px}
+.lvl{min-height:44px;border-radius:99px;padding:0 14px 0 16px;font-weight:700;background:#fff;color:#1d1a16;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:146px}
+.head .lvl{justify-self:start}#tree{padding-bottom:90px}
+.lvl::after{content:"";width:8px;height:8px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+.lvl.up::after{transform:translateY(2px) rotate(225deg)}
+#menu{position:absolute;inset:auto;margin:0;border:0;padding:5px;border-radius:24px;background:#fff;color:#1d1a16;box-shadow:0 10px 30px #0006;scroll-margin:16px 0 100px;overflow:hidden}
+#menu:popover-open{animation:drop .2s ease-out}
+@keyframes drop{from{clip-path:inset(0 0 100% 0 round 24px)}to{clip-path:inset(0 0 0 0 round 24px)}}
+#menu button{display:block;width:100%;min-height:46px;padding:0 14px;border-radius:19px;font-weight:700;text-align:left}
+#menu button[aria-checked=true]{background:#1d1a16;color:#fff}
+#menu button:focus-visible{outline-color:#6c78ff;outline-offset:-3px}
+.add{display:block;width:100%;min-height:52px;font-weight:700;text-align:left;padding:0 18px}
+
+/* Painel */
+.seg{display:flex;gap:4px;background:#0003;border-radius:99px;padding:4px;margin-top:20px;max-width:360px}
+.seg button{flex:1;min-height:44px;border-radius:99px;font-weight:700;color:#fff}
+.seg button[aria-pressed=true]{background:#fff;color:#1d1a16}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-block:2px solid var(--ink)}
+.stats div{padding:14px 12px 14px 0}.stats div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+.stats div:nth-child(n+3){border-top:1px solid var(--line)}
+.stats b{display:block;font:400 34px/1.1 var(--serif)}
+.unit{padding:16px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.row b{overflow-wrap:anywhere}.row span:last-child{flex:none}
+.sq{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0}
+.sq i{width:15px;height:15px;border-radius:3px;background:var(--g);box-shadow:inset 0 0 0 1px #0000001f}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.key span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.key .dot{width:12px;height:12px;border-radius:3px}
+.bars{display:flex;height:190px;gap:2px;border-bottom:2px solid var(--ink);margin-top:14px}
+.bars button{flex:1;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;border-radius:6px 6px 0 0}
+.bars button[aria-pressed=true]{background:var(--line)}
+.bars i{display:block;width:min(72%,26px);background:var(--g);flex:none}.bars i:first-child{border-radius:4px 4px 0 0}
+.xs{display:flex;gap:2px;font-size:13px;color:var(--soft);padding-top:5px}.xs span{flex:1;text-align:center;white-space:nowrap;overflow:visible;display:flex;justify-content:center}
+#pick{min-height:46px;padding-top:10px}
+.dev{display:flex;gap:3px;margin-top:8px}.dev i{flex:1;height:18px;border-radius:5px;background:linear-gradient(var(--c),var(--c)) 0 0/var(--w) 100% no-repeat var(--line)}
+.rec{display:flex;width:100%;min-height:60px;align-items:center;gap:12px;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+.rec>span:nth-child(2){flex:1;overflow-wrap:anywhere}.rec small{display:block;color:var(--soft);font-size:14px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
+
+#find,.head strong,.stats b,h2{font-variant-numeric:lining-nums}
+/* Navegação, formulário, avisos */
+nav{position:fixed;z-index:5;left:50%;translate:-50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100% - 28px));display:flex;padding:6px;border-radius:26px;background:#1d1a16;box-shadow:0 8px 28px #0005,0 0 0 1px #fff2}
+nav a{flex:1;min-height:52px;border-radius:20px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+nav a[aria-current]{background:#fff;color:#1d1a16}nav svg{width:18px;height:18px;flex:none}
+nav a:focus-visible{outline-color:#ffc936}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;max-height:92%}
+dialog::backdrop{background:#0d0c1fa6}
+@media(min-width:700px){dialog{margin:auto;border-radius:28px}}
+form{display:grid;gap:18px;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+label,legend{font-weight:700;display:block}fieldset{border:0;padding:0;margin:0}
+.f{width:100%;min-height:50px;font-size:16px;font-weight:400;margin-top:6px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.sw button,.sw label{height:48px;border-radius:14px;background:var(--g);position:relative;cursor:pointer}
+.sw button[aria-pressed=true],.sw label:has(:checked){box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.sw label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:7px}
+.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.shades{grid-template-columns:repeat(6,1fr)}.shades label{height:66px}
+.own{display:flex;align-items:center;gap:12px;margin-top:12px}.own input{width:64px;height:46px;padding:3px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.strip{display:flex;height:34px;border-radius:12px;overflow:hidden;margin-top:12px}.strip i{flex:1;background:var(--g)}
+.foot{display:flex;gap:10px;flex-wrap:wrap}.foot .btn[type=submit]{flex:1}
+.del{color:light-dark(#b3202c,#ff9a9f);font-weight:700;min-height:44px;justify-self:start;padding:0;text-decoration:underline;text-underline-offset:4px;text-align:left}
+#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 18px;min-height:48px;display:flex;align-items:center;gap:14px;font-weight:600}
+#toast button{min-height:44px;font-weight:800;text-decoration:underline}
+#note{background:var(--ink);color:var(--bg);padding:10px 18px;text-align:center;font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<p id="note" role="status">Carregando seus estudos…</p>
+<main>
+<section id="v-estudar">
+  <div class="sky">
+    <div class="in top"><span id="today"></span><claude-share></claude-share></div>
+    <p class="in" id="what"></p>
+    <div id="clock" role="timer"></div>
+    <svg id="sun" viewBox="0 0 390 236" role="img" aria-label="Um sol lendo um livro">
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ma)"/><stop offset="1" stop-color="var(--mb)"/></linearGradient></defs>
+      <g fill="#fff" style="opacity:var(--star)"><circle cx="30" cy="28" r="2.5"/><circle cx="82" cy="8" r="1.8"/><circle cx="98" cy="44" r="2.2"/><circle cx="292" cy="26" r="2.5"/><circle cx="312" cy="90" r="1.8"/><circle cx="372" cy="10" r="2.2"/><circle cx="376" cy="104" r="2.5"/><circle cx="18" cy="124" r="1.8"/></g>
+      <g fill="var(--cloud)"><path d="M8 96a13 13 0 0 1 6-24 20 20 0 0 1 37-5 15 15 0 0 1 12 29z"/><path d="M322 62a11 11 0 0 1 5-20 17 17 0 0 1 31-4 13 13 0 0 1 11 24z"/></g>
+      <g id="gs"><g class="body">
+        <circle cx="195" cy="136" r="132" fill="#fff" style="opacity:var(--halo)"/>
+        <circle cx="195" cy="136" r="110" fill="url(#sg)" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        <g class="face"><g class="open"><circle cx="153" cy="106" r="26" fill="#fff"/><circle cx="237" cy="106" r="26" fill="#fff"/><circle cx="158" cy="116" r="12" fill="#1d1a16"/><circle cx="232" cy="116" r="12" fill="#1d1a16"/></g>
+        <g class="shut" fill="none" stroke="var(--i)" stroke-width="7" stroke-linecap="round"><path d="M131 106q22 20 44 0M215 106q22 20 44 0"/></g></g>
+      </g></g>
+      <g id="gm"><g class="body">
+        <circle cx="195" cy="136" r="132" fill="#fff" style="opacity:var(--halo)"/>
+        <circle cx="195" cy="136" r="110" fill="url(#mg)"/>
+        <path d="M195 26a110 110 0 0 1 0 220 134 134 0 0 0 0-220z" fill="#14122b" opacity=".13"/>
+        <g fill="#14122b" opacity=".13"><circle cx="196" cy="54" r="13"/><circle cx="118" cy="82" r="8"/><circle cx="104" cy="118" r="11"/><circle cx="284" cy="94" r="9"/><circle cx="240" cy="62" r="7"/></g>
+      </g></g>
+      <path d="M62 146q78-18 133 12 55-30 133-12v90H62z" fill="var(--page)"/>
+      <path d="M52 158q82-18 143 14v64H52zM338 158q-82-18-143 14v64h143z" fill="var(--cover)"/>
+      <path d="M195 172v64" stroke="var(--page)" stroke-opacity=".45" stroke-width="3"/>
+      <g fill="var(--hand)" stroke="var(--cover)" stroke-width="2"><circle cx="50" cy="176" r="11"/><circle cx="48" cy="194" r="11"/><circle cx="50" cy="212" r="11"/><circle cx="340" cy="176" r="11"/><circle cx="342" cy="194" r="11"/><circle cx="340" cy="212" r="11"/></g>
+    </svg>
+  </div>
+  <div class="hill"><div class="in"><div class="acts" id="acts"></div><div class="sec" id="picker"></div></div></div>
+</section>
+<section id="v-topicos" hidden>
+  <div class="band mint"><div class="in"><h1>Matérias e tópicos</h1><p style="margin:10px 0 18px" id="tsum"></p><button class="btn" id="newtopic" data-do="topic">Novo tópico</button></div></div>
+  <div class="hill"><div class="in" id="tree"></div></div>
+</section>
+<section id="v-painel" hidden>
+  <div class="band blue"><div class="in"><h1 id="find"></h1><p id="find2" style="margin-top:10px"></p>
+    <div class="seg" role="group" aria-label="Período"><button id="p7" data-days="7">7 dias</button><button id="p30" data-days="30">30 dias</button><button id="p90" data-days="90">90 dias</button></div></div></div>
+  <div class="hill"><div class="in" id="panel"></div></div>
+</section>
+</main>
+<nav aria-label="Seções">
+  <a href="#estudar"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#ffc936"/></svg>Estudar</a>
+  <a href="#topicos"><svg viewBox="0 0 18 18" aria-hidden="true" fill="#4fd3a4"><circle cx="5.5" cy="5.5" r="4.5"/><circle cx="12.5" cy="5.5" r="4.5"/><circle cx="5.5" cy="12.5" r="4.5"/><circle cx="12.5" cy="12.5" r="4.5"/></svg>Tópicos</a>
+  <a href="#painel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="#7f89ff"><rect y="8" width="5" height="10" rx="1.5"/><rect x="6.5" y="1" width="5" height="17" rx="1.5"/><rect x="13" y="5" width="5" height="13" rx="1.5"/></svg>Painel</a>
+</nav>
+<div id="menu" popover role="menu" aria-label="Nível"></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="form"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="logic.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const S = { topics: [], sessions: [], timer: null, ready: false };
+const UI = { days: 7, topicId: null, subId: null };
+try { Object.assign(UI, JSON.parse(localStorage.getItem('estudos-ui'))); } catch {}
+const saveUI = () => { try { localStorage.setItem('estudos-ui', JSON.stringify(UI)); } catch {} };
+
+/* ---------- Dados: conta do Claude quando publicado, este navegador quando aberto do arquivo ---------- */
+const COLS = ['topics', 'sessions', 'state'];
+function receive(col, docs) {
+  if (col === 'state') S.timer = docs.find(d => d.id === 'timer') || null;
+  else if (col === 'topics') S.topics = docs.map(t => ({ ...t, level: t.level || 0, subs: t.subs || [] })).sort((a, b) => a.made - b.made);
+  else S.sessions = docs.sort((a, b) => b.at - a.at);
+}
+let store;
+function localStore() {
+  const read = () => { try { return JSON.parse(localStorage.getItem('estudos')) || {}; } catch { return {}; } };
+  const load = () => { const d = read(); COLS.forEach(c => receive(c, Object.entries(d[c] || {}).map(([id, v]) => ({ ...v, id })))); render(); };
+  const save = change => { const d = read(); change(d); localStorage.setItem('estudos', JSON.stringify(d)); load(); };
+  addEventListener('storage', load);
+  S.ready = true; load();
+  return { put: async (c, id, v) => save(d => (d[c] ??= {})[id] = v), del: async (c, id) => save(d => delete d[c]?.[id]) };
+}
+// shortcut: um documento por sessão, bom até alguns milhares; depois disso, agrupar as sessões por mês.
+function cloudStore(db, id) {
+  const col = c => db.collection(`data/users/${id}/lists/${c}`), wait = new Set(['topics', 'state']), queue = {};
+  const slow = setTimeout(() => note('Ainda sem resposta do servidor. Confira a internet.'), 10000);
+  COLS.forEach(c => col(c).onSnapshot(s => {
+    receive(c, s.docs.map(d => ({ ...d.data(), id: d.id })));
+    if (!s.metadata.fromCache && wait.delete(c) && !wait.size) { S.ready = true; clearTimeout(slow); note(''); }
+    render();
+  }, () => { clearTimeout(slow); S.ready = false; note('A conexão com seus dados caiu. Reabra a página para continuar.'); }));
+  const next = (c, i, run) => queue[c + i] = (queue[c + i] || Promise.resolve()).catch(() => {}).then(run);
+  return { put: (c, i, v) => next(c, i, () => col(c).doc(i).set(v)), del: (c, i) => next(c, i, () => col(c).doc(i).delete()) };
+}
+async function connect() {
+  if (window.claude?.use) {
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]), id = await user?.id();
+      if (db && id) return store = cloudStore(db, id);
+    } catch {}
+    note('Sem acesso à sua conta: o que você registrar fica só neste aparelho.');
+  } else {
+    note('');
+    // Versão instalável: funciona sem internet e pede ao navegador para não descartar os dados.
+    if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {});
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  store = localStore();
+}
+const note = t => { $('note').textContent = t; $('note').hidden = !t; };
+// Toda gravação passa por aqui: bloqueia antes de carregar e avisa se falhar.
+async function write(run, ok, undo) {
+  if (!S.ready) { toast('Seus dados ainda não carregaram.'); return false; }
+  try { await run(); if (ok) toast(ok, undo); return true; }
+  catch (e) { toast(e?.code === 'quota_exceeded' ? 'Não salvou: o espaço acabou. Apague registros antigos.' : 'Não salvou. Tente de novo.'); return false; }
+}
+const bare = ({ id, ...v }) => v;
+const putTopic = t => store.put('topics', t.id, bare(t));
+
+/* ---------- Consultas ---------- */
+const topic = id => S.topics.find(t => t.id === id);
+const sub = (t, id) => t?.subs.find(s => s.id === id);
+const style = (a, b = a) => `--g:linear-gradient(135deg,${a},${b});--i:${ink(a, b)}`;
+const topicStyle = t => t ? style(hex(t.color)) : style('#9a94a8');
+const subStyle = (t, s) => t && s ? style(...shade(t.color, s.shade)) : topicStyle(t);
+const spent = (list, tid, sid) => list.reduce((n, s) => n + (s.topicId === tid && (sid === undefined || s.subId === sid) ? s.sec : 0), 0);
+const label = (tid, sid) => { const t = topic(tid); return !t ? 'Tópico apagado' : sid ? (sub(t, sid)?.name || 'Subtópico apagado') : t.name; };
+const day = (ms, o) => new Date(ms).toLocaleDateString('pt-BR', o);
+
+/* ---------- Telas ---------- */
+function render() {
+  const f = document.activeElement?.id;
+  renderStudy(); renderTree(); renderPanel();
+  if (f && document.activeElement?.id !== f) $(f)?.focus({ preventScroll: true });
+}
+function renderStudy() {
+  const tm = S.timer, lock = tm ? ' aria-disabled="true"' : '';
+  if (tm) Object.assign(UI, { topicId: tm.topicId, subId: tm.subId });
+  if (!topic(UI.topicId)) Object.assign(UI, { topicId: S.topics[0]?.id ?? null, subId: null });
+  const t = topic(UI.topicId);
+  if (!sub(t, UI.subId)) UI.subId = null;
+  const act = tm || UI, at = topic(act.topicId), s = sub(at, act.subId);
+  const [a, b] = !at ? ['#ff9f3f', '#f58a2a'] : s ? shade(at.color, s.shade) : [hex(at.color), mix(at.color, -.12)];
+  sun = [a, b]; paintSky();
+  $('sun').classList.toggle('on', !!tm?.since);
+  $('what').textContent = tm ? label(tm.topicId, tm.subId) + (tm.since ? '' : ' · pausado') : t ? label(t.id, UI.subId) : 'Seu primeiro tópico começa aqui';
+  tick();
+  $('acts').innerHTML = tm
+    ? `<button class="btn big" id="go" data-do="${tm.since ? 'pause' : 'resume'}">${tm.since ? 'Pausar' : 'Continuar'}</button><button class="btn big alt" id="end" data-do="finish">Finalizar</button>`
+    : t ? '<button class="btn big" id="go" data-do="start">Começar</button><button class="btn big alt" id="man" data-do="session">Anotar tempo</button>'
+    : S.ready ? '<button class="btn big" id="go" data-do="topic">Criar tópico</button>' : '';
+  $('picker').innerHTML = !t ? '' : `<h2>${tm ? 'Estudando agora' : 'O que vai estudar?'}</h2>${tm ? '<p class="soft">Para trocar, finalize o tempo atual.</p>' : ''}<div class="chips">${S.topics.map(x => `<button id="c-${esc(x.id)}" data-topic="${esc(x.id)}" aria-pressed="${x === t}"${x === t ? '' : lock} style="${topicStyle(x)}"><span class="dot"></span>${esc(x.name)}</button>`).join('')}</div>
+    <div class="tiles">${[null, ...t.subs].map(x => `<button class="tile" id="k-${esc(x?.id || 'all')}" data-pick="${esc(x?.id || '')}" aria-pressed="${act.topicId === t.id && (x?.id ?? null) === act.subId}"${(x?.id ?? null) === act.subId ? '' : lock} style="${subStyle(t, x)}"><b>${esc(x?.name || (t.subs.length ? 'Tópico inteiro' : t.name))}</b><span>${fmt(spent(S.sessions, t.id, x?.id ?? null))}</span></button>`).join('')}
+    <button class="tile new" id="k-new" data-do="sub" data-t="${esc(t.id)}"><b>Novo subtópico</b></button></div>`;
+}
+// O céu e o sol seguem a hora do aparelho; o resto da página segue o tema claro ou escuro.
+let sun = [], minute;
+$('gm').firstElementChild.append(document.querySelector('.face').cloneNode(true));
+$('gm').querySelector('.shut').setAttribute('stroke', '#1d1a16');
+function paintSky() {
+  const now = Date.now(), s = sky(now), dark = s.ink === '#ffffff', [a, b] = sun.map(c => mix(c, -.38 * s.night)), [ma, mb] = sun.map(c => mix(c, .6)), side = s.morning ? -1 : 1;
+  minute = Math.floor(now / 60000);
+  document.querySelector('.sky').style.cssText = `--top:${s.top};--low:${s.low};--on:${s.ink};--ray:rgb(255 255 255/${.24 - .19 * s.night});--halo:${.24 - .12 * s.night};--star:${Math.max(0, s.night * 2 - 1)};--cloud:${blend('#ffffff', '#4c4b93', s.night)};--cover:${dark ? '#a9a1e0' : '#25213b'};--page:#fffdf6;--a:${a};--b:${b};--i:${ink(a, b)};--ma:${ma};--mb:${mb};--hand:${s.moon < .5 ? a : ma}`;
+  $('gs').setAttribute('transform', place(s.moon, side));
+  $('gm').setAttribute('transform', place(1 - s.moon, -side));
+  $('sun').ariaLabel = `${s.moon < .5 ? 'Um sol' : 'Uma lua'} lendo um livro`;
+}
+function tick() {
+  if (Math.floor(Date.now() / 60000) !== minute) paintSky();
+  const sec = elapsed(S.timer, Date.now()), txt = clock(sec), el = $('clock');
+  if (el.ariaLabel !== txt) {
+    el.ariaLabel = txt; el.className = txt.length > 5 ? 'long' : '';
+    el.innerHTML = [...txt].map((c, i) => `<span aria-hidden="true" class="${c === ':' ? 'c' : ''}" style="--k:${i - (txt.length - 1) / 2}">${c}</span>`).join('');
+  }
+  const from = dayStart(Date.now());
+  $('today').textContent = 'Hoje: ' + fmt(S.sessions.reduce((n, s) => n + (s.at >= from ? s.sec : 0), 0) + (S.timer?.first >= from ? sec : 0));
+}
+const levelButton = (t, s) => `<button class="lvl" id="l-${esc(s?.id || t.id)}" popovertarget="menu" aria-haspopup="menu" data-level="${esc(t.id)}" data-s="${esc(s?.id || '')}" aria-label="Nível de ${esc((s || t).name)}: ${LEVELS[(s || t).level]}">${LEVELS[(s || t).level]}</button>`;
+function renderTree() {
+  const n = S.topics.reduce((k, t) => k + t.subs.length, 0), groups = S.topics.reduce((m, t) => m.set(t.subject, [...(m.get(t.subject) || []), t]), new Map());
+  $('tsum').textContent = S.topics.length ? `${S.topics.length} ${S.topics.length > 1 ? 'tópicos' : 'tópico'}, ${n} ${n === 1 ? 'subtópico' : 'subtópicos'}. Cada tópico tem uma cor; os subtópicos usam degradês dela.` : 'Crie um tópico, dê uma cor a ele e divida em subtópicos com degradês dessa cor.';
+  $('tree').innerHTML = [...groups].map(([g, list]) => `<div class="group"><h2>${esc(g)}</h2>${list.map(t => `<article class="topic" style="${topicStyle(t)}">
+    <div class="head"><h3>${esc(t.name)}</h3><strong>${Math.round(progress(t) * 100)}%</strong><span>${fmt(spent(S.sessions, t.id))} de estudo</span><button class="edit" id="e-${esc(t.id)}" data-do="topic" data-t="${esc(t.id)}" aria-label="Editar ${esc(t.name)}">Editar</button>${t.subs.length ? '' : levelButton(t)}</div>
+    ${t.subs.map(s => `<div class="sub" style="${subStyle(t, s)}"><button class="name" id="n-${esc(s.id)}" data-do="sub" data-t="${esc(t.id)}" data-s="${esc(s.id)}" aria-label="Editar ${esc(s.name)}">${esc(s.name)}<small>${fmt(spent(S.sessions, t.id, s.id))}</small></button>${levelButton(t, s)}</div>`).join('')}
+    <button class="add" id="a-${esc(t.id)}" data-do="sub" data-t="${esc(t.id)}">Adicionar subtópico</button></article>`).join('')}</div>`).join('');
+}
+let picked = null;
+function renderPanel() {
+  const now = Date.now(), bs = buckets(UI.days, now), list = S.sessions.filter(s => s.at >= bs[0].from && s.at < bs.at(-1).to), total = list.reduce((n, s) => n + s.sec, 0);
+  for (const b of document.querySelectorAll('[data-days]')) b.setAttribute('aria-pressed', +b.dataset.days === UI.days);
+  const tops = [...new Set(list.map(s => s.topicId))];
+  tops.sort((a, b) => spent(list, b) - spent(list, a));
+  $('find').textContent = total ? `${fmt(total)} de estudo em ${UI.days} dias` : 'Nada registrado neste período';
+  $('find2').textContent = total ? `${label(tops[0])} levou ${Math.round(spent(list, tops[0]) / total * 100)}% do tempo.` : 'Use o cronômetro ou anote um tempo para ver os gráficos.';
+  const subs = S.topics.flatMap(t => t.subs.length ? t.subs : [t]), run = streak(S.sessions, now);
+  const stats = `<div class="stats"><div><b>${fmt(total / UI.days)}</b>média por dia</div><div><b>${run}</b>${run === 1 ? 'dia seguido' : 'dias seguidos'}</div><div><b>${list.length}</b>${list.length === 1 ? 'sessão' : 'sessões'}</div><div><b>${subs.filter(s => s.level === 3).length}/${subs.length}</b>dominados</div></div>`;
+
+  const unit = [5, 10, 15, 30, 60, 120, 240].find(u => total / 60 / u <= 180) || 480;
+  const matrix = tops.map(id => {
+    const t = topic(id), parts = [...new Set(list.filter(s => s.topicId === id).map(s => s.subId))].map(sid => ({ sid, sec: spent(list, id, sid), st: subStyle(t, sub(t, sid)) })).sort((a, b) => b.sec - a.sec);
+    return `<div class="unit"><div class="row"><b>${esc(label(id))}</b><span>${fmt(spent(list, id))}</span></div><div class="sq" aria-hidden="true">${parts.map(p => `<i style="${p.st}"></i>`.repeat(Math.max(1, Math.round(p.sec / 60 / unit)))).join('')}</div><div class="key">${parts.map(p => `<span><i class="dot" style="${p.st}"></i>${esc(p.sid ? label(id, p.sid) : 'Tópico inteiro')}, ${fmt(p.sec)}</span>`).join('')}</div></div>`;
+  }).join('');
+
+  bs.forEach(b => { b.list = list.filter(s => s.at >= b.from && s.at < b.to); b.sec = b.list.reduce((n, s) => n + s.sec, 0);
+    b.name = UI.days > 31 ? `${day(b.from, { day: 'numeric', month: 'short' })} a ${day(b.to - 1, { day: 'numeric', month: 'short' })}` : day(b.from, { weekday: 'short', day: 'numeric', month: 'short' });
+    b.text = tops.filter(id => spent(b.list, id)).map(id => `${label(id)} ${fmt(spent(b.list, id))}`).join(', '); });
+  const max = Math.max(...bs.map(b => b.sec), 1), cur = bs[picked] ? picked : bs.findIndex(b => b.sec === max);
+  const every = { 7: 1, 30: 6, 90: 4 }[UI.days];
+  const chart = `<h2>${UI.days > 31 ? 'Tempo por semana' : 'Tempo por dia'}</h2><div class="bars">${bs.map((b, i) => `<button id="b-${i}" data-bar="${i}" aria-pressed="${i === cur}" aria-label="${esc(b.name)}: ${fmt(b.sec)}">${tops.filter(id => spent(b.list, id)).map(id => `<i style="${topicStyle(topic(id))};height:${spent(b.list, id) / max * 88}%"></i>`).join('')}</button>`).join('')}</div>
+    <div class="xs" aria-hidden="true">${bs.map((b, i) => `<span>${(bs.length - 1 - i) % every ? '' : day(b.from, UI.days === 7 ? { weekday: 'short' } : { day: 'numeric', month: 'numeric' }).replace('.', '')}</span>`).join('')}</div>
+    <p id="pick"><b>${esc(bs[cur]?.name)}: ${fmt(bs[cur]?.sec || 0)}</b><br>${esc(bs[cur]?.text)}</p>
+    <details${$('tbl')?.open ? ' open' : ''} id="tbl"><summary>Ver como tabela</summary><table><thead><tr><th>${UI.days > 31 ? 'Semana' : 'Dia'}</th><th>Tempo</th></tr></thead><tbody>${bs.filter(b => b.sec).map(b => `<tr><td>${esc(b.name)}</td><td>${fmt(b.sec)}</td></tr>`).join('')}</tbody></table></details>`;
+
+  const dev = S.topics.map(t => `<div class="unit"><div class="row"><b>${esc(t.name)}</b><span>${Math.round(progress(t) * 100)}%</span></div><div class="dev" aria-hidden="true">${(t.subs.length ? t.subs : [t]).map(s => `<i style="--c:${s === t ? hex(t.color) : shade(t.color, s.shade)[0]};--w:${s.level / 3 * 100}%"></i>`).join('')}</div></div>`).join('');
+  const recs = list.slice(0, 40).map(s => { const t = topic(s.topicId); return `<button class="rec" id="r-${esc(s.id)}" data-do="session" data-id="${esc(s.id)}"><span class="dot" style="${subStyle(t, sub(t, s.subId))}"></span><span><b>${esc(label(s.topicId, s.subId))}</b><small>${s.subId && t ? esc(t.name) + ', ' : ''}${day(s.at, { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><b>${fmt(s.sec)}</b></button>`; }).join('');
+  $('panel').innerHTML = stats + (total ? `<div class="sec">${chart}</div><div class="sec"><h2>Para onde foi o tempo</h2><p class="soft">Cada quadrado vale cerca de ${fmt(unit * 60)}.</p>${matrix}</div>` : '')
+    + (dev ? `<div class="sec"><h2>Desenvolvimento</h2><p class="soft">Cada barra é um subtópico e enche conforme o nível sobe.</p>${dev}</div>` : '')
+    + (recs ? `<div class="sec"><h2>Registros</h2><p class="soft">Toque para corrigir ou apagar.${list.length > 40 ? ' Aqui estão os 40 mais recentes.' : ''}</p>${recs}</div>` : '');
+}
+
+/* ---------- Cronômetro ---------- */
+let busy = false;
+const setTimer = t => store.put('state', 'timer', t);
+const start = () => { const now = Date.now(); return setTimer({ topicId: UI.topicId, subId: UI.subId, first: now, since: now, acc: 0 }); };
+// O id da sessão vem do início do cronômetro: finalizar duas vezes regrava a mesma sessão.
+async function finish() {
+  const t = S.timer, sec = Math.round(elapsed(t, Date.now()));
+  if (sec) await store.put('sessions', 't' + t.first, { topicId: t.topicId, subId: t.subId, sec, at: t.first });
+  await store.del('state', 'timer');
+  toast(`Salvo: ${fmt(sec)} em ${label(t.topicId, t.subId)}`);
+}
+async function once(run) { if (busy) return; busy = true; try { await write(run); } finally { busy = false; } }
+
+/* ---------- Formulários ---------- */
+let open = null;
+const dt = t => `<h2 id="dt">${t}</h2>`;
+const foot = '<div class="foot"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Salvar</button></div>';
+const FORMS = {
+  topic({ t }) {
+    const x = topic(t), c = x ? hex(x.color) : COLORS.find(k => !S.topics.some(y => y.color === k)) || COLORS[0];
+    return `${dt(x ? 'Editar tópico' : 'Novo tópico')}
+      <label>Matéria<input class="f" id="f-subject" name="subject" required maxlength="60" list="subjects" autocomplete="off" placeholder="Matemática" value="${esc(x?.subject)}"></label><datalist id="subjects">${[...new Set(S.topics.map(y => y.subject))].map(y => `<option value="${esc(y)}">`).join('')}</datalist>
+      <label>Tópico<input class="f" id="f-name" name="name" required maxlength="80" autocomplete="off" placeholder="Funções" value="${esc(x?.name)}"></label>
+      <fieldset><legend>Cor do tópico</legend><div class="sw">${COLORS.map((k, i) => `<button type="button" data-color="${k}" aria-label="Cor ${i + 1}" style="--g:${k}"></button>`).join('')}</div>
+      <label class="own"><input type="color" id="f-color" name="color" value="${c}">Outra cor</label>
+      <p class="soft" style="margin-top:12px">Degradês que os subtópicos poderão usar:</p><div class="strip" id="strip"></div></fieldset>
+      ${foot}${x ? '<button class="del" type="button" data-del>Apagar tópico</button>' : ''}`;
+  },
+  sub({ t, s }) {
+    const p = topic(t), x = sub(p, s), used = p.subs.map(y => y.shade), sh = x?.shade ?? [2, 4, 0, 3, 1, 5].find(i => !used.includes(i)) ?? 2;
+    return `${dt(x ? 'Editar subtópico' : 'Novo subtópico')}<p style="margin-top:-12px">Em ${esc(p.name)}</p>
+      <label>Subtópico<input class="f" id="f-name" name="name" required maxlength="80" autocomplete="off" value="${esc(x?.name)}"></label>
+      <fieldset><legend>Degradê</legend><div class="sw shades">${STEPS.map((_, i) => `<label style="${style(...shade(p.color, i))}"><input type="radio" id="f-shade-${i}" name="shade" value="${i}" aria-label="Tom ${i + 1} de 6, do claro ao escuro"${i === sh ? ' checked' : ''}></label>`).join('')}</div></fieldset>
+      ${foot}${x ? '<button class="del" type="button" data-del>Apagar subtópico</button>' : ''}`;
+  },
+  session({ id }) {
+    const x = S.sessions.find(y => y.id === id), cur = x ? x.topicId + '|' + (x.subId || '') : UI.topicId + '|' + (UI.subId || '');
+    const opt = (v, n) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`;
+    return `${dt(x ? 'Editar registro' : 'Anotar tempo')}
+      <label>O que estudou<select class="f" id="f-what" name="what" required><option value="">Escolha</option>${S.topics.map(t => `<optgroup label="${esc(t.name)}">${opt(t.id + '|', t.subs.length ? t.name + ' (tópico inteiro)' : t.name)}${t.subs.map(s => opt(t.id + '|' + s.id, s.name)).join('')}</optgroup>`).join('')}</select></label>
+      <label>Minutos<input class="f" id="f-min" name="min" type="number" inputmode="numeric" min="1" max="1440" step="1" required value="${x ? Math.max(1, Math.round(x.sec / 60)) : ''}"></label>
+      <label>Dia<input class="f" id="f-date" name="date" type="date" required max="${dayKey(Date.now())}" value="${dayKey(x?.at ?? Date.now())}"></label>
+      ${foot}${x ? '<button class="del" type="button" data-del>Apagar registro</button>' : ''}`;
+  },
+};
+const SAVE = {
+  topic({ t }, v) {
+    const x = topic(t), id = x?.id || uid();
+    if (!x) Object.assign(UI, { topicId: id, subId: null });
+    return putTopic({ level: 0, subs: [], made: Date.now(), ...x, id, subject: v.subject.trim(), name: v.name.trim(), color: v.color });
+  },
+  sub({ t, s }, v) {
+    const p = topic(t), n = { name: v.name.trim(), shade: +v.shade };
+    return putTopic({ ...p, subs: s ? p.subs.map(y => y.id === s ? { ...y, ...n } : y) : [...p.subs, { id: uid(), level: 0, ...n }] });
+  },
+  session({ id }, v) {
+    const x = S.sessions.find(y => y.id === id), [topicId, subId] = v.what.split('|');
+    const sec = x && +v.min === Math.max(1, Math.round(x.sec / 60)) ? x.sec : v.min * 60;
+    const at = x && v.date === dayKey(x.at) ? x.at : v.date === dayKey(Date.now()) ? Date.now() : new Date(v.date + 'T12:00').getTime();
+    return store.put('sessions', id || uid(), { topicId, subId: subId || null, sec, at });
+  },
+};
+// Apagar um tópico guarda as sessões, para o tempo total não mudar e o desfazer ser completo.
+const DEL = {
+  topic({ t }) { const x = topic(t); return [() => store.del('topics', t), () => putTopic(x), 'Tópico apagado.']; },
+  sub({ t, s }) { const p = topic(t), i = p.subs.findIndex(y => y.id === s), x = p.subs[i]; return [() => putTopic({ ...p, subs: p.subs.filter(y => y.id !== s) }), () => { const q = topic(t); return putTopic({ ...q, subs: q.subs.toSpliced(i, 0, x) }); }, 'Subtópico apagado.']; },
+  session({ id }) { const x = S.sessions.find(y => y.id === id); return [() => store.del('sessions', id), () => store.put('sessions', id, bare(x)), 'Registro apagado.']; },
+};
+function openForm(kind, args) {
+  if (!S.ready) return toast('Seus dados ainda não carregaram.');
+  open = { kind, args }; $('form').innerHTML = FORMS[kind](args); paint();
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function paint() {
+  const c = $('f-color')?.value; if (!c) return;
+  for (const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', b.dataset.color === c);
+  $('strip').innerHTML = STEPS.map((_, i) => `<i style="${style(...shade(c, i))}"></i>`).join('');
+}
+$('form').addEventListener('input', paint);
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const v = Object.fromEntries(new FormData(e.target)), { kind, args } = open;
+  for (const k of ['name', 'subject']) if (k in v && !v[k].trim()) { $('f-' + k).value = ''; $('form').reportValidity(); return; }
+  busy = true;
+  try { if (await write(() => SAVE[kind](args, v))) { $('dlg').close(); saveUI(); render(); toast('Salvo.'); } } finally { busy = false; }
+});
+$('dlg').addEventListener('close', () => { open = null; });
+let hide;
+function toast(text, undo) {
+  const el = $('toast'); clearTimeout(hide);
+  el.innerHTML = `<span>${esc(text)}</span>` + (undo ? '<button>Desfazer</button>' : '');
+  if (undo) el.querySelector('button').onclick = () => { el.hidden = true; write(undo); };
+  // Um <dialog> modal cobre a página: o aviso precisa estar dentro dele para ser visto.
+  ($('dlg').open ? $('dlg') : document.body).append(el);
+  el.hidden = false; hide = setTimeout(() => el.hidden = true, undo ? 8000 : 3500);
+}
+
+/* ---------- Ações ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.do === 'start') once(start);
+  else if (d.do === 'pause') once(() => setTimer({ ...bare(S.timer), acc: elapsed(S.timer, Date.now()), since: null }));
+  else if (d.do === 'resume') once(() => setTimer({ ...bare(S.timer), since: Date.now() }));
+  else if (d.do === 'finish') once(finish);
+  else if (d.do) openForm(d.do, { t: d.t, s: d.s, id: d.id });
+  else if (d.level) fillMenu(b);
+  else if (d.set) setLevel(+d.set);
+  else if (d.topic) { if (d.topic !== UI.topicId) choose(d.topic, null); }
+  else if ('pick' in d) choose(UI.topicId, d.pick || null);
+  else if (d.days) { UI.days = +d.days; picked = null; saveUI(); renderPanel(); $(b.id).focus(); }
+  else if (d.bar) { picked = +d.bar; renderPanel(); $(b.id).focus(); }
+  else if (d.color) { $('f-color').value = d.color; paint(); }
+  else if ('close' in d) $('dlg').close();
+  else if ('del' in d) { const [run, undo, text] = DEL[open.kind](open.args); $('dlg').close(); write(run, text, undo); }
+});
+// Com o cronômetro ligado ou pausado, o assunto fica travado até finalizar.
+function choose(topicId, subId) {
+  if (S.timer) { if (topicId !== S.timer.topicId || subId !== S.timer.subId) toast('Finalize o tempo atual para trocar.'); return; }
+  Object.assign(UI, { topicId, subId }); saveUI(); render();
+}
+// Caixa de nível: o navegador abre e fecha pelo popovertarget; aqui só entram as opções e a posição, sempre para baixo.
+let levelOf;
+function fillMenu(b) {
+  const { level: t, s } = b.dataset, now = (sub(topic(t), s) || topic(t)).level, box = b.getBoundingClientRect(), m = $('menu');
+  levelOf = { t, s, id: b.id };
+  m.innerHTML = LEVELS.map((n, i) => `<button role="menuitemradio" aria-checked="${i === now}" data-set="${i}">${n}</button>`).join('');
+  m.style.cssText = `top:${box.bottom + scrollY + 6}px;left:${box.left + scrollX}px;width:${box.width}px`;
+}
+$('menu').addEventListener('toggle', e => {
+  const on = e.newState === 'open';
+  for (const b of document.querySelectorAll('.lvl')) b.classList.toggle('up', on && b.id === levelOf.id);
+  if (!on) return;
+  $('menu').querySelector('[aria-checked=true]').focus({ preventScroll: true });
+  $('menu').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+});
+$('menu').addEventListener('keydown', e => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!step) return;
+  e.preventDefault();
+  const all = [...$('menu').children]; all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+});
+function setLevel(level) {
+  const { t: id, s } = levelOf, t = topic(id);
+  $('menu').hidePopover();
+  if (t) write(() => putTopic(s ? { ...t, subs: t.subs.map(x => x.id === s ? { ...x, level } : x) } : { ...t, level }));
+}
+function route() {
+  const v = ['topicos', 'painel'].find(x => location.hash === '#' + x) || 'estudar';
+  for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + v;
+  for (const a of document.querySelectorAll('nav a')) a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+setInterval(tick, 500);
+route(); render();
+connect().then(() => {
+  // Uma nova versão da página recarrega tudo: devolve o formulário que estava aberto.
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ open, v: open && Object.fromEntries(new FormData($('form'))) }));
+  const back = d => { if (!d?.open) return; const go = setInterval(() => { if (!S.ready) return; clearInterval(go); try { openForm(d.open.kind, d.open.args); for (const [k, v] of Object.entries(d.v)) { const f = $('form').elements[k]; if (f) f.value = v; } paint(); } catch { $('dlg').close(); } }, 200); };
+  hot?.ready ? hot.ready(back) : back(hot?.data);
+});
+}
+</script>
+</body>
+</html>

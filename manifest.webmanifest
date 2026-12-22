@@ -1,0 +1,16 @@
+{
+  "name": "Dashboard de estudos",
+  "short_name": "Estudos",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc936",
+  "theme_color": "#1d1a16",
+  "icons": [
+    { "src": "icones/sol-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/sol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/sol-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
